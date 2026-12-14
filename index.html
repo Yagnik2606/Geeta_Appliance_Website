@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Geeta Appliances | Precision Stainless Steel & Tri-Ply Cookware OEM</title>
+  <meta name="description" content="In-house die tooling, deep-drawing, and OEM/private-label stainless steel & tri-ply cookware manufacturing in Khadki, Pardi, Valsad, Gujarat." />
+  <link rel="icon" type="image/png" href="assets/brand/geeta-mark-red.png" />
+
+  <!-- Google Fonts: Cinzel (Heritage Monogram/Headings) + Plus Jakarta Sans (Industrial UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN for rapid, responsive industrial styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PapaParse CDN for reliable Google Sheets CSV parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: '#111315',
+            slateSteel: '#1E2226',
+            brushedBorder: '#2E343B',
+            offWhite: '#F8F9FA',
+            copper: {
+              DEFAULT: '#D71920',
+              hover: '#B5121B',
+              light: '#FFF0F1'
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Cinzel"', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-padding-top: 5rem; }
+
+    /* Custom Brushed Metal & Industrial Micro-Textures */
+    .bg-industrial-grid {
+      background-color: #111315;
+      isolation: isolate;
+      background-image: 
+        radial-gradient(circle at 80% 20%, rgba(215, 25, 32, 0.12) 0%, transparent 45%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .bg-industrial-grid::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 82% 50%, rgba(215, 25, 32, 0.2), transparent 35%);
+    }
+
+    .metallic-gradient-text {
+      background: linear-gradient(135deg, #FFFFFF 0%, #D1D5DB 50%, #9CA3AF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .copper-gradient-border {
+      border: 1px solid rgba(215, 25, 32, 0.35);
+    }
+
+    .site-header {
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-link {
+      position: relative;
+      padding-block: 0.5rem;
+      transition: color 180ms ease;
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      border-radius: 999px;
+      background: #D71920;
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 220ms ease;
+    }
+
+    .nav-link:hover::after,
+    .nav-link:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    .hero-product-frame {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(241, 243, 245, 0.96));
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero-product-frame::before {
+      content: "";
+      position: absolute;
+      top: -5rem;
+      right: -4rem;
+      width: 15rem;
+      height: 15rem;
+      border: 1px solid rgba(215, 25, 32, 0.12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 1.5rem rgba(215, 25, 32, 0.035), 0 0 0 3rem rgba(215, 25, 32, 0.025);
+      pointer-events: none;
+    }
+
+    .hero-product-image {
+      filter: drop-shadow(0 18px 22px rgba(17, 19, 21, 0.12));
+      transition: transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .hero-carousel-content {
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+
+    .hero-carousel-content.is-changing {
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+
+    .hero-product-frame:hover .hero-product-image {
+      transform: scale(1.045);
+    }
+
+    @media (min-width: 900px) {
+      .hero-layout.grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+      }
+    }
+
+    @media (min-width: 900px) and (max-width: 1199px) {
+      .hero-actions.flex {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .product-card {
+      transition: transform 260ms ease, box-shadow 260ms ease, border-color 260ms ease;
+    }
+
+    .product-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(215, 25, 32, 0.35);
+      box-shadow: 0 22px 44px rgba(17, 19, 21, 0.1);
+    }
+
+    .product-photo-frame {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(215, 25, 32, 0.045), transparent 55%),
+        linear-gradient(145deg, #F8F9FA, #FFFFFF);
+    }
+
+    .product-photo {
+      transition: transform 500ms cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .product-card:hover .product-photo {
+      transform: scale(1.045);
+    }
+
+    .capability-card {
+      transition: transform 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+    }
+
+    .capability-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(215, 25, 32, 0.55);
+      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.2);
+    }
+
+    .lift-on-hover {
+      transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+    }
+
+    .lift-on-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(17, 19, 21, 0.16);
+    }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid rgba(215, 25, 32, 0.55);
+      outline-offset: 3px;
+    }
+
+    html.motion-ready [data-reveal] {
+      opacity: 0;
+      transform: translateY(22px);
+      transition: opacity 600ms ease, transform 600ms cubic-bezier(0.2, 0.7, 0.2, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+
+    html.motion-ready [data-reveal="right"] {
+      transform: translateY(22px);
+    }
+
+    html.motion-ready [data-reveal].is-visible {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
+
+    @keyframes menu-reveal {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 1023px) {
+      #mobile-menu:not(.hidden) {
+        animation: menu-reveal 180ms ease-out both;
+      }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #111315; }
+    ::-webkit-scrollbar-thumb { background: #2E343B; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D71920; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-offWhite text-charcoal font-sans antialiased selection:bg-copper selection:text-white">
+
+  <!-- ==================== 1. STICKY NAVBAR ==================== -->
+  <header class="site-header sticky top-0 z-50 bg-charcoal/95 backdrop-blur-md border-b border-brushedBorder text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        <!-- Brand Logo & Luxury Metallic Monogram -->
+        <a href="#" class="flex items-center gap-3.5 group">
+          <div class="w-11 h-11 rounded-lg bg-white border border-white/80 flex items-center justify-center shadow-lg group-hover:border-copper transition overflow-hidden">
+            <img src="assets/brand/geeta-mark-red.png" alt="" class="w-full h-full object-contain" />
+          </div>
+          <div>
+            <span class="font-serif text-lg sm:text-xl font-bold tracking-wider text-white block leading-none">GEETA APPLIANCES</span>
+            <span class="text-[11px] uppercase tracking-[0.2em] text-copper font-semibold mt-1 block">OEM Cookware & Tooling</span>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden lg:flex items-center gap-8 text-sm font-medium text-gray-300">
+          <a href="#catalog" class="nav-link hover:text-copper">Live Product & Die Catalog</a>
+          <a href="#capabilities" class="nav-link hover:text-copper">Capabilities</a>
+          <a href="#oem-process" class="nav-link hover:text-copper">OEM / White-Label</a>
+          <a href="#contact" class="nav-link hover:text-copper">Contact</a>
+        </nav>
+
+        <!-- Primary CTA + Mobile Menu Button -->
+        <div class="flex items-center gap-3">
+          <a href="#quote-form" class="lift-on-hover bg-copper hover:bg-copper-hover text-white text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-xl shadow-md flex items-center gap-2">
+            <span>Get Bulk Quote</span>
+            <svg class="w-4 h-4 hidden sm:inline" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-md text-gray-300 hover:text-white hover:bg-slateSteel" aria-label="Toggle Menu" aria-expanded="false" aria-controls="mobile-menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-slateSteel border-b border-brushedBorder px-4 pt-2 pb-4 space-y-2 text-sm">
+      <a href="#catalog" class="block py-2 text-gray-200 hover:text-copper">Live Product & Die Catalog</a>
+      <a href="#capabilities" class="block py-2 text-gray-200 hover:text-copper">Capabilities</a>
+      <a href="#oem-process" class="block py-2 text-gray-200 hover:text-copper">OEM / White-Label</a>
+      <a href="#contact" class="block py-2 text-gray-200 hover:text-copper">Contact & Factory Location</a>
+    </div>
+  </header>
+
+  <!-- ==================== 2. HERO SECTION ==================== -->
+  <section class="bg-industrial-grid text-white relative overflow-hidden border-b border-brushedBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+      <div class="hero-layout grid grid-cols-1 items-center gap-10 lg:gap-12">
+        <div class="hero-copy max-w-3xl" data-reveal>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slateSteel/90 border border-brushedBorder text-xs font-semibold tracking-wide text-copper mb-6">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>B2B FACTORY DIRECT • PARDI, VALSAD (GUJARAT)</span>
+          </div>
+
+          <h1 class="font-serif text-3xl sm:text-5xl lg:text-[54px] font-bold leading-[1.12] tracking-tight metallic-gradient-text">
+            Precision Stainless Steel & Tri-Ply Cookware Manufacturing
+          </h1>
+
+          <p class="mt-6 text-base sm:text-lg text-gray-300 leading-relaxed max-w-2xl">
+            In-house die tooling, deep-drawing, and OEM/private-label production from Pardi, Valsad. Ready-to-manufacture dies and custom tooling for brands, wholesalers, and exporters.
+          </p>
+
+          <!-- Dual CTAs -->
+          <div class="hero-actions mt-9 flex flex-col sm:flex-row gap-4">
+            <a href="#catalog" class="lift-on-hover bg-copper hover:bg-copper-hover text-white font-semibold px-7 py-3.5 rounded-xl text-center shadow-lg flex items-center justify-center gap-2">
+              <span>Explore Live Catalog & Die Status</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+            </a>
+            <a id="hero-whatsapp-btn" href="#" target="_blank" rel="noopener" class="lift-on-hover bg-slateSteel hover:bg-[#272C32] text-white border border-brushedBorder font-semibold px-7 py-3.5 rounded-xl text-center flex items-center justify-center gap-2.5">
+              <svg class="w-5 h-5 text-emerald-400" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+              <span>WhatsApp Factory Team</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-showcase" data-reveal="right">
+          <div class="hero-product-frame rounded-3xl p-4 sm:p-5">
+            <div class="relative z-10 flex items-center justify-between gap-3 px-1">
+              <span class="text-[10px] sm:text-xs font-bold uppercase tracking-[0.18em] text-gray-500">Geeta Appliances • OEM Series</span>
+              <div class="flex items-center gap-2">
+                <span id="hero-slide-counter" class="text-xs font-semibold text-copper">01 / 07</span>
+                <button id="hero-carousel-toggle" type="button" aria-label="Pause featured product carousel" aria-pressed="false" class="w-8 h-8 rounded-full bg-white/80 hover:bg-white text-charcoal border border-gray-200 flex items-center justify-center transition" title="Pause featured product carousel">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path id="hero-carousel-toggle-icon" d="M5 3.5v9M11 3.5v9"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="hero-carousel-content" class="hero-carousel-content relative z-10">
+              <div class="mt-3 overflow-hidden rounded-2xl bg-gray-50">
+                <img id="hero-product-image" src="assets/products/SAUCE%20PAN.png" alt="Stainless steel sauce pan with lid" class="hero-product-image w-full h-[230px] sm:h-[300px] object-contain" />
+              </div>
+              <div class="flex items-end justify-between gap-3 px-1 pt-4">
+                <div>
+                  <span class="text-[10px] uppercase tracking-[0.16em] text-gray-500">Featured product</span>
+                  <h2 id="hero-product-name" class="font-serif text-lg sm:text-xl font-bold text-charcoal">SAUCE PAN</h2>
+                </div>
+                <span id="hero-product-status" class="rounded-full bg-red-50 px-3 py-1.5 text-[10px] sm:text-xs font-bold text-red-700">DIES READY • 3 SIZES</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Strip -->
+      <div class="mt-10 sm:mt-14 pt-7 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm font-medium text-gray-300" data-reveal>
+        <div class="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+          <span class="w-2 h-2 rounded-full bg-copper"></span>
+          <span>In-House Die & Tooling</span>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+          <span class="w-2 h-2 rounded-full bg-copper"></span>
+          <span>Food-Grade SS 304 / 430 & Tri-Ply</span>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+          <span class="w-2 h-2 rounded-full bg-copper"></span>
+          <span>OEM & White-Label Ready</span>
+        </div>
+        <div class="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/[0.03] px-4 py-3">
+          <span class="w-2 h-2 rounded-full bg-copper"></span>
+          <span>Pardi, Valsad Manufacturing Hub</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. LIVE PRODUCT & DIE CATALOG ==================== -->
+  <section id="catalog" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8" data-reveal>
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-copper">Real-Time Factory Tooling Matrix</span>
+        <h2 class="font-serif text-2xl sm:text-4xl font-bold text-charcoal mt-1">Live Product & Die Catalog</h2>
+        <p class="text-sm text-gray-600 mt-2 max-w-2xl">
+          Select a diameter (<span class="font-semibold">14 CM – 28 CM</span>) on any cookware model to inspect current die availability, lead time, and request bulk OEM pricing.
+        </p>
+      </div>
+
+      <!-- Sync Status Indicator -->
+      <div id="sheet-sync-badge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-md bg-white border border-gray-200 text-xs font-medium text-gray-600 shadow-sm self-start md:self-auto">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span>Catalog Loaded • Live Tooling Status</span>
+      </div>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="bg-white p-4 sm:p-5 rounded-2xl border border-gray-200 shadow-sm mb-8 flex flex-col lg:flex-row gap-4 justify-between items-stretch lg:items-center" data-reveal>
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-md">
+        <svg class="w-5 h-5 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+        <input type="text" id="catalog-search" placeholder="Search cookware (e.g., Kadai, Sauce Pan, Tasla, TANGDI)..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-offWhite border border-gray-200 rounded-lg focus:outline-none focus:border-copper transition" />
+      </div>
+
+      <!-- Filter Pills -->
+      <div class="flex flex-wrap items-center gap-2" id="filter-pills">
+        <button data-filter="ALL" class="filter-btn active px-4 py-2 rounded-lg text-xs font-semibold bg-charcoal text-white transition">
+          All Products
+        </button>
+        <button data-filter="READY" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-offWhite text-gray-700 hover:bg-gray-200 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Dies Ready</span>
+        </button>
+        <button data-filter="WIP" class="filter-btn px-4 py-2 rounded-lg text-xs font-semibold bg-offWhite text-gray-700 hover:bg-gray-200 transition flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span>In Development / WIP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Product Cards Grid -->
+    <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+      <!-- Cards injected dynamically by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="catalog-empty" class="hidden text-center py-16 bg-white rounded-xl border border-gray-200">
+      <p class="text-gray-500 font-medium">No cookware items match your current search or filter.</p>
+      <button id="reset-filters-btn" class="mt-3 text-sm font-semibold text-copper hover:underline">Reset Filters</button>
+    </div>
+  </section>
+
+  <!-- ==================== 4. OEM & MANUFACTURING CAPABILITIES ==================== -->
+  <section id="capabilities" class="bg-charcoal text-white py-16 sm:py-24 border-y border-brushedBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-12" data-reveal>
+        <span class="text-xs font-bold uppercase tracking-widest text-copper">Industrial Infrastructure</span>
+        <h2 class="font-serif text-2xl sm:text-4xl font-bold mt-1">OEM & Manufacturing Capabilities</h2>
+        <p class="text-gray-400 text-sm sm:text-base mt-3">
+          Built for high-volume domestic kitchenware brands, institutional suppliers, and international private-label importers.
+        </p>
+      </div>
+
+      <!-- 3-Column Capabilities Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Card 1 -->
+        <div class="capability-card bg-slateSteel border border-brushedBorder rounded-2xl p-7" data-reveal>
+          <div class="w-12 h-12 rounded-lg bg-charcoal border border-brushedBorder flex items-center justify-center text-copper mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">1. In-House Die Making & Deep Drawing</h3>
+          <p class="text-sm text-gray-300 mt-2.5 leading-relaxed">
+            Rapid die development (10–30 days turnaround) and heavy hydraulic deep-drawing presses in Pardi. Eliminates third-party tooling bottlenecks and lowers custom SKU development costs.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="capability-card bg-slateSteel border border-brushedBorder rounded-2xl p-7" data-reveal style="--reveal-delay: 80ms">
+          <div class="w-12 h-12 rounded-lg bg-charcoal border border-brushedBorder flex items-center justify-center text-copper mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">2. Custom Branding, Laser Etching & Packaging</h3>
+          <p class="text-sm text-gray-300 mt-2.5 leading-relaxed">
+            Complete white-label execution: precision fiber-laser bottom logos, riveted cast/bakelite/wire handles, induction-compatible bases, and retail-ready master carton packaging.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="capability-card bg-slateSteel border border-brushedBorder rounded-2xl p-7" data-reveal style="--reveal-delay: 160ms">
+          <div class="w-12 h-12 rounded-lg bg-charcoal border border-brushedBorder flex items-center justify-center text-copper mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+          </div>
+          <h3 class="text-lg font-bold text-white">3. Consistent Gauge & Mirror/Satin Finish QC</h3>
+          <p class="text-sm text-gray-300 mt-2.5 leading-relaxed">
+            Strict sheet thickness verification across SS 304, SS 430, and SAS Tri-Ply coils (2.0mm – 3.0mm), uniform lip beading, and multi-stage buffing for export-grade mirror and satin finishes.
+          </p>
+        </div>
+      </div>
+
+      <!-- OEM Workflow Strip -->
+      <div id="oem-process" class="mt-12 bg-charcoal/80 border border-brushedBorder rounded-2xl p-6 sm:p-8" data-reveal>
+        <div class="text-xs font-bold uppercase tracking-widest text-copper mb-4">OEM / Private-Label Execution Workflow</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+          <div>
+            <span class="text-copper font-serif font-bold text-lg">01.</span>
+            <h4 class="font-semibold text-white mt-1">Select Ready Die or Spec</h4>
+            <p class="text-gray-400 text-xs mt-1">Pick from existing 14–28 CM dies or share custom technical drawings.</p>
+          </div>
+          <div>
+            <span class="text-copper font-serif font-bold text-lg">02.</span>
+            <h4 class="font-semibold text-white mt-1">Material & Handle Spec</h4>
+            <p class="text-gray-400 text-xs mt-1">Confirm Tri-Ply / SS 304 gauge, lid type, and handle assembly.</p>
+          </div>
+          <div>
+            <span class="text-copper font-serif font-bold text-lg">03.</span>
+            <h4 class="font-semibold text-white mt-1">Sample & Logo Proofing</h4>
+            <p class="text-gray-400 text-xs mt-1">Physical pre-production sample with your laser-etched brand mark.</p>
+          </div>
+          <div>
+            <span class="text-copper font-serif font-bold text-lg">04.</span>
+            <h4 class="font-semibold text-white mt-1">Batch Production & Dispatch</h4>
+            <p class="text-gray-400 text-xs mt-1">QC inspection and palletized dispatch via NH-48 (Pardi, Valsad).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. BULK QUOTE FORM + FACTORY LOCATION ==================== -->
+  <section id="quote-form" class="py-16 sm:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      
+      <!-- Left Column: Bulk Quote / OEM Inquiry Form (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-gray-200 shadow-lg shadow-gray-200/50 p-6 sm:p-9" data-reveal>
+        <span class="text-xs font-bold uppercase tracking-widest text-copper">Direct Factory Desk</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-1">Request Bulk / OEM Quotation</h2>
+        <p class="text-sm text-gray-600 mt-2">
+          Submit your requirements directly to our production desk in Pardi, Valsad. Clicking any product card above auto-fills your selection below.
+        </p>
+
+        <form id="oem-inquiry-form" class="mt-7 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Buyer Name *</label>
+              <input type="text" name="buyerName" required placeholder="e.g., Rajesh Sharma" class="w-full px-3.5 py-2.5 text-sm bg-offWhite border border-gray-300 rounded-lg focus:outline-none focus:border-copper" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Company / Brand Name *</label>
+              <input type="text" name="companyName" required placeholder="e.g., Apex Kitchenware Pvt Ltd" class="w-full px-3.5 py-2.5 text-sm bg-offWhite border border-gray-300 rounded-lg focus:outline-none focus:border-copper" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Phone / WhatsApp *</label>
+              <input type="tel" name="phone" required placeholder="+91 98XXXXXXXX" class="w-full px-3.5 py-2.5 text-sm bg-offWhite border border-gray-300 rounded-lg focus:outline-none focus:border-copper" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Business Email</label>
+              <input type="email" name="email" placeholder="procurement@yourbrand.com" class="w-full px-3.5 py-2.5 text-sm bg-offWhite border border-gray-300 rounded-lg focus:outline-none focus:border-copper" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Business Type *</label>
+              <select name="businessType" required class="w-full px-3.5 py-2.5 text-sm bg-offWhite border border-gray-300 rounded-lg focus:outline-none focus:border-copper">
+                <option value="Retail Brand OEM / White-Label">Retail Brand OEM / White-Label</option>
+                <option value="Wholesaler / Distributor">Wholesaler / Distributor</option>
+                <option value="Exporter / International Buyer">Exporter / International Buyer</option>
+                <option value="HoReCa / Institutional">HoReCa / Institutional</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Estimated Order Quantity *</label>
+              <input type="text" name="quantity" required placeholder="e.g., 500 pcs per size / 1x20ft FCL" class="w-full px-3.5 py-2.5 text-sm bg-offWhite border border-gray-300 rounded-lg focus:outline-none focus:border-copper" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Selected Product(s) & Sizes *</label>
+            <input type="text" id="selected-product-input" name="selectedProducts" required placeholder="e.g., Kadai (22 CM, 24 CM), Sauce Pan (16 CM)" class="w-full px-3.5 py-2.5 text-sm bg-copper-light/50 border border-copper/40 rounded-lg font-medium text-charcoal focus:outline-none focus:border-copper" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">Technical Notes (Material Grade, Gauge, Handle, Branding)</label>
+            <textarea name="notes" rows="3" placeholder="Specify Tri-Ply 2.5mm or SS 304, mirror/satin finish, laser logo requirement, or custom die inquiry..." class="w-full px-3.5 py-2.5 text-sm bg-offWhite border border-gray-300 rounded-lg focus:outline-none focus:border-copper"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button type="submit" id="submit-quote-btn" class="flex-1 bg-charcoal hover:bg-slateSteel text-white font-semibold py-3.5 px-6 rounded-lg shadow transition flex items-center justify-center gap-2">
+              <span>Submit Inquiry to Factory</span>
+            </button>
+            <button type="button" id="send-form-whatsapp-btn" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3.5 px-5 rounded-lg shadow transition flex items-center justify-center gap-2">
+              <span>Send via WhatsApp</span>
+            </button>
+          </div>
+
+          <!-- Instant Submission Confirmation Banner -->
+          <div id="form-feedback" class="hidden p-4 rounded-lg text-sm font-medium"></div>
+        </form>
+      </div>
+
+      <!-- Right Column: Direct Leadership Contacts & Factory Map (5 cols) -->
+      <div id="contact" class="lg:col-span-5 space-y-6" data-reveal="right">
+        <!-- Direct Leadership Card -->
+        <div class="bg-charcoal text-white rounded-2xl p-6 sm:p-7 border border-brushedBorder shadow-md">
+          <span class="text-xs font-bold uppercase tracking-widest text-copper">Leadership & Sales Desk</span>
+          <h3 class="font-serif text-xl font-bold mt-1">Direct Factory Contacts</h3>
+
+          <div class="mt-5 space-y-4">
+            <!-- Contact 1 -->
+            <div class="p-4 rounded-xl bg-slateSteel border border-brushedBorder flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-white text-sm">Dhruti N Vaidya</div>
+                <div class="text-xs text-copper font-medium">Managing Director</div>
+                <div class="text-xs text-gray-300 mt-1">+91 93275 67885</div>
+              </div>
+              <div class="flex gap-2">
+                <a href="tel:+919327567885" class="px-3 py-2 rounded-lg bg-charcoal hover:bg-copper text-xs font-semibold border border-brushedBorder transition">Call</a>
+                <a href="https://wa.me/919327567885?text=Hello%20Dhruti%20ji%2C%20we%20are%20interested%20in%20OEM%20%2F%20bulk%20cookware%20manufacturing%20from%20Geeta%20Appliances." target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold transition">WhatsApp</a>
+              </div>
+            </div>
+
+            <!-- Contact 2 -->
+            <div class="p-4 rounded-xl bg-slateSteel border border-brushedBorder flex items-center justify-between gap-3">
+              <div>
+                <div class="font-bold text-white text-sm">Vatsal P Vairagi</div>
+                <div class="text-xs text-copper font-medium">Operations & B2B Inquiries</div>
+                <div class="text-xs text-gray-300 mt-1">+91 84606 41119</div>
+              </div>
+              <div class="flex gap-2">
+                <a href="tel:+918460641119" class="px-3 py-2 rounded-lg bg-charcoal hover:bg-copper text-xs font-semibold border border-brushedBorder transition">Call</a>
+                <a href="https://wa.me/918460641119?text=Hello%20Vatsal%20ji%2C%20we%20are%20interested%20in%20OEM%20%2F%20bulk%20cookware%20manufacturing%20from%20Geeta%20Appliances." target="_blank" rel="noopener" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-xs font-semibold transition">WhatsApp</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-5 border-t border-brushedBorder text-xs text-gray-300 space-y-2">
+            <div><span class="text-gray-400">Official Email:</span> <a href="mailto:geetaappliances5@gmail.com" class="text-white hover:text-copper underline">geetaappliances5@gmail.com</a></div>
+            <div>
+              <span class="text-gray-400 block mb-0.5">Manufacturing Unit Address:</span>
+              <p class="text-gray-200 leading-relaxed">
+                Milkat No. 1427, Opp. Jyoti Plastic, Khata No. 534, Sarve No. 970, Pariya Road, Near Shree Ram Electricals, Khadki, Pardi - 396125, Dist. Valsad, Gujarat, India.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Embedded Responsive Google Map -->
+        <div class="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-lg shadow-gray-200/50">
+          <iframe 
+            title="Geeta Appliances Factory Location - Khadki, Pardi, Valsad"
+            src="https://maps.google.com/maps?q=Pariya%20Road%2C%20Khadki%2C%20Pardi%2C%20Valsad%2C%20Gujarat%20396125&t=&z=14&ie=UTF8&iwloc=&output=embed"
+            class="w-full h-60 border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade">
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. INDUSTRIAL FOOTER ==================== -->
+  <footer class="bg-charcoal text-gray-400 border-t border-brushedBorder">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-brushedBorder">
+        <div>
+          <img src="assets/brand/geeta-appliances-logo-white.png" alt="Geeta Appliances" class="w-20 h-auto rounded-md" />
+          <p class="text-xs leading-relaxed mt-3 text-gray-400">
+            Stainless Steel & Tri-Ply Cookware OEM Manufacturer. In-house die tooling, deep drawing, and custom branding solutions from Pardi, Valsad, Gujarat.
+          </p>
+        </div>
+
+        <div class="text-xs space-y-2">
+          <div class="text-white font-semibold uppercase tracking-wider mb-2">Factory Address</div>
+          <p class="leading-relaxed">
+            Milkat No. 1427, Opp. Jyoti Plastic, Khata No. 534, Sarve No. 970, Pariya Road, Near Shree Ram Electricals, Khadki, Pardi - 396125, Dist. Valsad, Gujarat, India.
+          </p>
+        </div>
+
+        <div class="text-xs space-y-2">
+          <div class="text-white font-semibold uppercase tracking-wider mb-2">Direct B2B Desk</div>
+          <p>Dhruti N Vaidya (MD): <a href="tel:+919327567885" class="text-gray-200 hover:text-copper">+91 9327567885</a></p>
+          <p>Vatsal P Vairagi: <a href="tel:+918460641119" class="text-gray-200 hover:text-copper">+91 8460641119</a></p>
+          <p>Email: <a href="mailto:geetaappliances5@gmail.com" class="text-gray-200 hover:text-copper">geetaappliances5@gmail.com</a></p>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-gray-500 gap-2">
+        <p>© <span id="year"></span> Geeta Appliances. All Rights Reserved.</p>
+        <p>Made in India • Khadki, Pardi, Dist. Valsad, Gujarat</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 7. APPLICATION JAVASCRIPT (app.js) ==================== -->
+  <script>
+    /**
+     * GEETA APPLIANCES - GOOGLE SHEETS CATALOG AND QUOTE FORM CONFIG
+     */
+    const CONFIG = {
+      SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vR-Ukh15WMMclDEIBaIqUCjNqoWcCLleEdhxjcC7WZdUIsvvkEJjWVUCN3arsxjZZh0YiPGRBkX66Mv/pub?gid=0&single=true&output=csv",
+      APPS_SCRIPT_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbzPN4paofRsp7d9mcgiA-dZuYaBym0rEDgLLSOPY9Btdj47abmLqvQ9WHRu0YjxUp8qRg/exec",
+      PRIMARY_WHATSAPP: "919327567885",
+      SECONDARY_WHATSAPP: "918460641119",
+      SIZE_COLUMNS: ["14 CM", "16 CM", "18 CM", "20 CM", "22 CM", "24 CM", "26 CM", "28 CM"]
+    };
+
+    /**
+     * BUILT-IN FALLBACK DATASET (Works immediately out of the box)
+     * Mirrors the exact Google Sheet structure so the catalog renders with 0 setup.
+     */
+    const FALLBACK_PRODUCTS = [
+      {
+        srNo: 1,
+        name: "SAUCE PAN",
+        category: "TEA & LIQUID COOKWARE",
+        materialSpec: "SS 304 / Tri-Ply 2.5mm • Riveted Handle",
+        imageUrl: "assets/products/SAUCE%20PAN.png",
+        remarks: "Induction & gas compatible; spouted or straight-rim options.",
+        sizes: {
+          "14 CM": "READY",
+          "16 CM": "READY",
+          "18 CM": "READY",
+          "20 CM": "WIP - 10 DAYS",
+          "22 CM": "NOT POSSIBLE AS OF NOW",
+          "24 CM": "NOT POSSIBLE AS OF NOW",
+          "26 CM": "NOT POSSIBLE AS OF NOW",
+          "28 CM": "NOT POSSIBLE AS OF NOW"
+        }
+      },
+      {
+        srNo: 2,
+        name: "FRY PAN",
+        category: "SAUTÉ & SHALLOW FRY",
+        materialSpec: "SAS Tri-Ply / SS 304 • Mirror & Satin",
+        imageUrl: "assets/products/FRY%20PAN.png",
+        remarks: "Available with hollow cast SS handle or stay-cool bakelite.",
+        sizes: {
+          "14 CM": "NOT POSSIBLE AS OF NOW",
+          "16 CM": "NOT POSSIBLE AS OF NOW",
+          "18 CM": "WIP - 10 DAYS",
+          "20 CM": "READY",
+          "22 CM": "READY",
+          "24 CM": "READY",
+          "26 CM": "READY",
+          "28 CM": "WIP - 30 DAYS"
+        }
+      },
+      {
+        srNo: 3,
+        name: "TASLA",
+        category: "TRADITIONAL INDIAN COOKWARE",
+        materialSpec: "Heavy Gauge SS 304 / 430 • Beaded Rim",
+        imageUrl: "assets/products/TASLA.png",
+        remarks: "High-demand commercial & household deep-drawn profile.",
+        sizes: {
+          "14 CM": "NOT POSSIBLE AS OF NOW",
+          "16 CM": "NOT POSSIBLE AS OF NOW",
+          "18 CM": "READY",
+          "20 CM": "READY",
+          "22 CM": "READY",
+          "24 CM": "READY",
+          "26 CM": "READY",
+          "28 CM": "WIP - 10 DAYS"
+        }
+      },
+      {
+        srNo: 4,
+        name: "KADAI",
+        category: "DEEP FRY & CURRY",
+        materialSpec: "Tri-Ply 2.5mm / 3.0mm • SS Lid Optional",
+        imageUrl: "assets/products/KADAI.png",
+        remarks: "Flagship OEM SKU with riveted wire or cast ear handles.",
+        sizes: {
+          "14 CM": "NOT POSSIBLE AS OF NOW",
+          "16 CM": "WIP - 10 DAYS",
+          "18 CM": "READY",
+          "20 CM": "READY",
+          "22 CM": "READY",
+          "24 CM": "READY",
+          "26 CM": "READY",
+          "28 CM": "READY"
+        }
+      },
+      {
+        srNo: 5,
+        name: "TOPE",
+        category: "PATILA / BOILING VESSELS",
+        materialSpec: "Food-Grade SS 304 / 202 • Flat Induction Base",
+        imageUrl: "assets/products/TOPE.png",
+        remarks: "Stackable nesting sets available for retail box packing.",
+        sizes: {
+          "14 CM": "READY",
+          "16 CM": "READY",
+          "18 CM": "READY",
+          "20 CM": "READY",
+          "22 CM": "READY",
+          "24 CM": "WIP - 10 DAYS",
+          "26 CM": "WIP - 30 DAYS",
+          "28 CM": "NOT POSSIBLE AS OF NOW"
+        }
+      },
+      {
+        srNo: 6,
+        name: "TANGDI",
+        category: "SHALLOW CURRY & SAUTÉ",
+        materialSpec: "Tri-Ply / Heavy SS • Wide Flat Base",
+        imageUrl: "assets/products/TANGDI.png",
+        remarks: "Ideal for low-oil cooking & HoReCa bulk catering.",
+        sizes: {
+          "14 CM": "NOT POSSIBLE AS OF NOW",
+          "16 CM": "NOT POSSIBLE AS OF NOW",
+          "18 CM": "NOT POSSIBLE AS OF NOW",
+          "20 CM": "READY",
+          "22 CM": "READY",
+          "24 CM": "READY",
+          "26 CM": "WIP - 10 DAYS",
+          "28 CM": "WIP - 30 DAYS"
+        }
+      },
+      {
+        srNo: 7,
+        name: "BIRYANI POT",
+        category: "DUM & BULK CATERING",
+        materialSpec: "Tri-Ply 2.5mm • Heavy Gauge Steam-Lock Lid",
+        imageUrl: "assets/products/BIRYANI%20POT.png",
+        remarks: "Engineered for even heat retention without bottom scorching.",
+        sizes: {
+          "14 CM": "NOT POSSIBLE AS OF NOW",
+          "16 CM": "NOT POSSIBLE AS OF NOW",
+          "18 CM": "NOT POSSIBLE AS OF NOW",
+          "20 CM": "WIP - 10 DAYS",
+          "22 CM": "READY",
+          "24 CM": "READY",
+          "26 CM": "READY",
+          "28 CM": "READY"
+        }
+      },
+      {
+        srNo: 8,
+        name: "HANDI",
+        category: "TRADITIONAL CURVED POT",
+        materialSpec: "Tri-Ply / SS 304 • Mirror Exterior",
+        imageUrl: "",
+        remarks: "Curved belly contour for authentic slow-simmered dishes.",
+        sizes: {
+          "14 CM": "NOT POSSIBLE AS OF NOW",
+          "16 CM": "WIP - 30 DAYS",
+          "18 CM": "READY",
+          "20 CM": "READY",
+          "22 CM": "READY",
+          "24 CM": "READY",
+          "26 CM": "WIP - 10 DAYS",
+          "28 CM": "NOT POSSIBLE AS OF NOW"
+        }
+      }
+    ];
+
+    // Application State
+    let productsData = [...FALLBACK_PRODUCTS];
+    let activeFilter = "ALL";
+    let searchQuery = "";
+    let revealObserver = null;
+    let heroProducts = [];
+    let heroCarouselIndex = 0;
+    let heroCarouselTimer = null;
+    let heroTransitionTimer = null;
+    // Tracks currently selected size per product (key: srNo, value: "20 CM")
+    const selectedSizesMap = {};
+
+    // Initialize UI
+    document.addEventListener("DOMContentLoaded", async () => {
+      document.getElementById("year").textContent = new Date().getFullYear();
+
+      // Set Hero WhatsApp link
+      const heroWaMsg = encodeURIComponent("Hello Geeta Appliances Team, I am exploring your website for B2B / OEM stainless steel cookware manufacturing. Please share your bulk catalog & pricing.");
+      document.getElementById("hero-whatsapp-btn").href = `https://wa.me/${CONFIG.PRIMARY_WHATSAPP}?text=${heroWaMsg}`;
+
+      // Mobile menu toggle
+      const mobileMenuButton = document.getElementById("mobile-menu-btn");
+      const mobileMenu = document.getElementById("mobile-menu");
+      mobileMenuButton.addEventListener("click", () => {
+        const isExpanded = mobileMenuButton.getAttribute("aria-expanded") === "true";
+        mobileMenuButton.setAttribute("aria-expanded", String(!isExpanded));
+        mobileMenu.classList.toggle("hidden", isExpanded);
+      });
+      mobileMenu.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", () => {
+          mobileMenuButton.setAttribute("aria-expanded", "false");
+          mobileMenu.classList.add("hidden");
+        });
+      });
+
+      setupRevealAnimations();
+
+      // Load Live Google Sheet if configured, else use Fallback
+      if (CONFIG.SHEET_CSV_URL && CONFIG.SHEET_CSV_URL.trim() !== "") {
+        await loadGoogleSheetCatalog(CONFIG.SHEET_CSV_URL.trim());
+      } else {
+        initDefaultSelections(productsData);
+        renderCatalog();
+      }
+
+      setupHeroCarousel();
+      setupEventListeners();
+    });
+
+    /**
+     * Fetches and parses the Published Google Sheet CSV
+     * Supports human-readable columns: SIZE_14CM, SIZE_16CM, ..., SIZE_28CM
+     */
+    async function loadGoogleSheetCatalog(csvUrl) {
+      const syncBadge = document.getElementById("sheet-sync-badge");
+      syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span><span>Syncing Live Sheet...</span>`;
+
+      try {
+        const response = await fetch(csvUrl);
+        if (!response.ok) throw new Error("Network response failed");
+        const csvText = await response.text();
+
+        const parsed = Papa.parse(csvText, {
+          header: true,
+          skipEmptyLines: true,
+          transformHeader: (h) => h.trim().toUpperCase()
+        });
+
+        if (parsed.data && parsed.data.length > 0) {
+          productsData = parsed.data.map((row, idx) => {
+            const sizesObj = {};
+            CONFIG.SIZE_COLUMNS.forEach(sizeLabel => {
+              // Matches column headers like SIZE_14CM or 14 CM
+              const colKey = "SIZE_" + sizeLabel.replace(/\s+/g, "");
+              const rawVal = (row[colKey] || row[sizeLabel] || "").trim().toUpperCase();
+              sizesObj[sizeLabel] = normalizeDieStatus(rawVal);
+            });
+
+            const name = normalizeProductName(row["PRODUCT_NAME"] || "COOKWARE ITEM");
+            const localProduct = FALLBACK_PRODUCTS.find(product => product.name === name);
+            const imageUrl = (row["IMAGE_URL"] || "").trim() || (localProduct ? localProduct.imageUrl : "");
+
+            return {
+              srNo: row["SR_NO"] || idx + 1,
+              name,
+              category: (row["CATEGORY"] || "STAINLESS STEEL / TRI-PLY").trim().toUpperCase(),
+              imageUrl,
+              materialSpec: (row["MATERIAL_SPEC"] || "SS 304 / Tri-Ply").trim(),
+              remarks: (row["REMARKS_NOTES"] || "").trim(),
+              sizes: sizesObj
+            };
+          });
+
+          syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Live Google Sheet Synced</span>`;
+        }
+      } catch (err) {
+        console.warn("Google Sheet fetch fallback triggered:", err);
+        productsData = [...FALLBACK_PRODUCTS];
+        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Standard Factory Catalog Active</span>`;
+      }
+
+      initDefaultSelections(productsData);
+      renderCatalog();
+    }
+
+    function normalizeProductName(name) {
+      const normalizedName = name.trim().toUpperCase();
+      return normalizedName === "LANGDI" ? "TANGDI" : normalizedName;
+    }
+
+    // Normalizes staff text entries in Google Sheets into clean badges
+    function normalizeDieStatus(val) {
+      if (!val || val === "-" || val === "NA" || val === "N/A" || val.includes("NOT POSSIBLE")) {
+        return "NOT POSSIBLE AS OF NOW";
+      }
+      if (val === "READY" || val.includes("READY")) {
+        return "DIES ARE READY";
+      }
+      if (val.includes("WIP") || val.includes("DAYS")) {
+        return val.startsWith("DIES") ? val : `DIES ARE ${val}`;
+      }
+      return val;
+    }
+
+    function setupHeroCarousel() {
+      heroProducts = productsData.filter(product =>
+        product.name !== "HANDI" && typeof product.imageUrl === "string" && product.imageUrl.trim()
+      );
+
+      const carouselButton = document.getElementById("hero-carousel-toggle");
+      const carouselIcon = document.getElementById("hero-carousel-toggle-icon");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      carouselButton.hidden = reducedMotion || heroProducts.length < 2;
+
+      if (heroProducts.length === 0) return;
+
+      renderHeroProduct(0, false);
+
+      if (!reducedMotion && heroProducts.length > 1) {
+        heroCarouselTimer = window.setInterval(() => {
+          renderHeroProduct(heroCarouselIndex + 1);
+        }, 4500);
+      }
+
+      carouselButton.addEventListener("click", () => {
+        const isPaused = carouselButton.getAttribute("aria-pressed") !== "true";
+        carouselButton.setAttribute("aria-pressed", String(isPaused));
+        carouselButton.setAttribute("aria-label", isPaused ? "Resume featured product carousel" : "Pause featured product carousel");
+        carouselButton.title = isPaused ? "Resume featured product carousel" : "Pause featured product carousel";
+
+        if (isPaused) {
+          window.clearInterval(heroCarouselTimer);
+          heroCarouselTimer = null;
+          carouselIcon.setAttribute("d", "M6 3.5v9l7-4.5-7-4.5z");
+        } else {
+          carouselIcon.setAttribute("d", "M5 3.5v9M11 3.5v9");
+          heroCarouselTimer = window.setInterval(() => {
+            renderHeroProduct(heroCarouselIndex + 1);
+          }, 4500);
+        }
+      });
+    }
+
+    function renderHeroProduct(index, animate = true) {
+      if (heroProducts.length === 0) return;
+
+      heroCarouselIndex = index % heroProducts.length;
+      const product = heroProducts[heroCarouselIndex];
+      const content = document.getElementById("hero-carousel-content");
+      const updateContent = () => {
+        const image = document.getElementById("hero-product-image");
+        image.src = product.imageUrl;
+        image.alt = `Stainless steel ${product.name.toLowerCase()} cookware`;
+        document.getElementById("hero-product-name").textContent = product.name;
+        document.getElementById("hero-slide-counter").textContent =
+          `${String(heroCarouselIndex + 1).padStart(2, "0")} / ${String(heroProducts.length).padStart(2, "0")}`;
+
+        const readyCount = CONFIG.SIZE_COLUMNS.filter(size =>
+          classifyStatus(product.sizes[size]) === "READY"
+        ).length;
+        const hasWorkInProgress = Object.values(product.sizes).some(status =>
+          classifyStatus(status) === "WIP"
+        );
+        document.getElementById("hero-product-status").textContent = readyCount
+          ? `DIES READY • ${readyCount} SIZES`
+          : hasWorkInProgress ? "IN DEVELOPMENT" : "DIES NOT AVAILABLE";
+        content.classList.remove("is-changing");
+      };
+
+      window.clearTimeout(heroTransitionTimer);
+      if (!animate) {
+        updateContent();
+        return;
+      }
+
+      content.classList.add("is-changing");
+      heroTransitionTimer = window.setTimeout(updateContent, 180);
+    }
+
+    // Pick first READY size (or first WIP size) as default selected pill per card
+    function initDefaultSelections(items) {
+      items.forEach(item => {
+        const readySize = CONFIG.SIZE_COLUMNS.find(s => classifyStatus(item.sizes[s]) === "READY");
+        const wipSize = CONFIG.SIZE_COLUMNS.find(s => classifyStatus(item.sizes[s]) === "WIP");
+        selectedSizesMap[item.srNo] = readySize || wipSize || "20 CM";
+      });
+    }
+
+    function classifyStatus(statusText = "") {
+      const upper = statusText.toUpperCase();
+      if (upper.includes("READY")) return "READY";
+      if (upper.includes("WIP") || upper.includes("DAYS")) return "WIP";
+      return "UNAVAILABLE";
+    }
+
+    function getStatusBadgeHTML(statusText) {
+      const type = classifyStatus(statusText);
+      if (type === "READY") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>DIES ARE READY • Immediate Production
+        </span>`;
+      }
+      if (type === "WIP") {
+        const label = statusText.includes("DIES") ? statusText : `DIES ARE ${statusText}`;
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>${label}
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-semibold bg-gray-100 text-gray-600 border border-gray-200">
+        <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>NOT POSSIBLE AS OF NOW / Custom Tooling
+      </span>`;
+    }
+
+    // Renders the filtered Product Cards Grid
+    function renderCatalog() {
+      const grid = document.getElementById("catalog-grid");
+      const emptyState = document.getElementById("catalog-empty");
+
+      const filtered = productsData.filter(item => {
+        const matchesSearch =
+          item.name.toLowerCase().includes(searchQuery) ||
+          item.category.toLowerCase().includes(searchQuery) ||
+          item.materialSpec.toLowerCase().includes(searchQuery);
+
+        if (!matchesSearch) return false;
+
+        if (activeFilter === "ALL") return true;
+        const statuses = Object.values(item.sizes).map(classifyStatus);
+        return statuses.includes(activeFilter);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      grid.innerHTML = filtered.map((item, index) => {
+        const selectedSize = selectedSizesMap[item.srNo] || "20 CM";
+        const currentStatus = item.sizes[selectedSize] || "NOT POSSIBLE AS OF NOW";
+        const fallbackSvg = `data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='400' viewBox='0 0 600 400'><rect fill='%23F8F9FA' width='600' height='400'/><text fill='%23D71920' font-family='sans-serif' font-size='22' font-weight='bold' x='50%' y='42%' text-anchor='middle'>GEETA APPLIANCES</text><text fill='%23111315' font-family='sans-serif' font-size='20' font-weight='bold' x='50%' y='52%' text-anchor='middle'>${encodeURIComponent(item.name)}</text><text fill='%236B7280' font-family='sans-serif' font-size='14' x='50%' y='62%' text-anchor='middle'>PRODUCT PHOTO NOT PROVIDED</text></svg>`;
+
+        const sizePillsHTML = CONFIG.SIZE_COLUMNS.map(size => {
+          const st = classifyStatus(item.sizes[size]);
+          const isSelected = size === selectedSize;
+          let dotColor = "bg-gray-300";
+          if (st === "READY") dotColor = "bg-emerald-500";
+          if (st === "WIP") dotColor = "bg-amber-500";
+
+          const activeClasses = isSelected
+            ? "bg-charcoal text-white border-charcoal ring-2 ring-copper/40"
+            : "bg-offWhite text-gray-700 border-gray-200 hover:border-copper";
+
+          return `<button type="button" onclick="selectProductSize(${item.srNo}, '${size}')" class="px-2 py-1.5 rounded text-[11px] font-bold border transition flex items-center justify-center gap-1 ${activeClasses}">
+            <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+            <span>${size.replace(" CM", "")}</span>
+          </button>`;
+        }).join("");
+
+        const waText = encodeURIComponent(
+          `Hello Geeta Appliances, I want to inquire for bulk OEM pricing:\n• Product: ${item.name}\n• Size: ${selectedSize}\n• Tooling Status: ${currentStatus}`
+        );
+
+        return `
+          <article class="product-card bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm flex flex-col justify-between" data-reveal style="--reveal-delay: ${Math.min(index % 4, 3) * 70}ms">
+            <div>
+              <!-- Product Image -->
+              <div class="product-photo-frame relative h-52 overflow-hidden">
+                <img src="${item.imageUrl || fallbackSvg}" onerror="this.src='${fallbackSvg}'" alt="${item.name}" class="product-photo w-full h-full object-contain object-center p-2" />
+                <span class="absolute top-3 left-3 px-2.5 py-1 rounded bg-charcoal/85 backdrop-blur-sm text-[10px] font-bold uppercase tracking-wider text-copper border border-brushedBorder">
+                  ${item.category}
+                </span>
+              </div>
+
+              <!-- Content -->
+              <div class="p-5">
+                <h3 class="font-serif text-xl font-bold text-charcoal tracking-wide">${item.name}</h3>
+                <p class="text-xs text-gray-500 font-medium mt-0.5">${item.materialSpec}</p>
+
+                <!-- Size Selector Matrix -->
+                <div class="mt-4">
+                  <div class="flex items-center justify-between text-[11px] font-semibold text-gray-500 mb-2">
+                    <span>SELECT DIAMETER (CM)</span>
+                    <span class="text-charcoal font-bold">${selectedSize}</span>
+                  </div>
+                  <div class="grid grid-cols-4 gap-1.5">
+                    ${sizePillsHTML}
+                  </div>
+                </div>
+
+                <!-- Dynamic Die Status Badge -->
+                <div class="mt-4 min-h-[34px] flex items-center">
+                  ${getStatusBadgeHTML(currentStatus)}
+                </div>
+
+                ${item.remarks ? `<p class="text-[11px] text-gray-500 mt-2.5 leading-relaxed border-t border-gray-100 pt-2">${item.remarks}</p>` : ""}
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="px-5 pb-5 pt-2 grid grid-cols-2 gap-2">
+              <button type="button" onclick="prefillBulkQuote('${item.name}', '${selectedSize}')" class="lift-on-hover bg-copper hover:bg-copper-hover text-white text-xs font-semibold py-2.5 px-3 rounded-lg text-center">
+                Inquire Bulk Order
+              </button>
+              <a href="https://wa.me/${CONFIG.PRIMARY_WHATSAPP}?text=${waText}" target="_blank" rel="noopener" class="bg-offWhite hover:bg-emerald-50 text-charcoal hover:text-emerald-800 border border-gray-200 hover:border-emerald-300 text-xs font-semibold py-2.5 px-3 rounded-lg transition text-center flex items-center justify-center gap-1">
+                <span>Ask on WhatsApp</span>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      observeRevealTargets(grid);
+    }
+
+    function observeRevealTargets(root) {
+      root.querySelectorAll("[data-reveal]:not([data-reveal-observed])").forEach(element => {
+        element.setAttribute("data-reveal-observed", "");
+        if (revealObserver) {
+          revealObserver.observe(element);
+        } else {
+          element.classList.add("is-visible");
+        }
+      });
+    }
+
+    function setupRevealAnimations() {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+        document.querySelectorAll("[data-reveal]").forEach(element => element.classList.add("is-visible"));
+        return;
+      }
+
+      document.documentElement.classList.add("motion-ready");
+      revealObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -32px 0px" });
+
+      observeRevealTargets(document);
+    }
+
+    // Interactive Size Selection Handler
+    window.selectProductSize = function(srNo, size) {
+      selectedSizesMap[srNo] = size;
+      renderCatalog();
+    };
+
+    // Auto-fills Bulk Quote Form & scrolls smoothly
+    window.prefillBulkQuote = function(productName, size) {
+      const input = document.getElementById("selected-product-input");
+      const currentVal = input.value.trim();
+      const entry = `${productName} (${size})`;
+      input.value = currentVal && !currentVal.includes(entry) ? `${currentVal}, ${entry}` : entry;
+      document.getElementById("quote-form").scrollIntoView({ behavior: "smooth" });
+      input.focus();
+    };
+
+    // Event Listeners for Search, Filter Pills & Inquiry Form
+    function setupEventListeners() {
+      // Search input
+      document.getElementById("catalog-search").addEventListener("input", (e) => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        renderCatalog();
+      });
+
+      // Filter pills
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach(b => {
+            b.classList.remove("bg-charcoal", "text-white");
+            b.classList.add("bg-offWhite", "text-gray-700");
+          });
+          btn.classList.remove("bg-offWhite", "text-gray-700");
+          btn.classList.add("bg-charcoal", "text-white");
+          activeFilter = btn.dataset.filter;
+          renderCatalog();
+        });
+      });
+
+      // Reset filters
+      document.getElementById("reset-filters-btn").addEventListener("click", () => {
+        searchQuery = "";
+        activeFilter = "ALL";
+        document.getElementById("catalog-search").value = "";
+        document.querySelector('[data-filter="ALL"]').click();
+      });
+
+      // Bulk Quote Form Submission (Google Apps Script)
+      const form = document.getElementById("oem-inquiry-form");
+      const feedback = document.getElementById("form-feedback");
+      const submitBtn = document.getElementById("submit-quote-btn");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const payload = Object.fromEntries(formData.entries());
+        payload.timestamp = new Date().toISOString();
+
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = `<span>Submitting to Factory Desk...</span>`;
+
+        try {
+          if (!CONFIG.APPS_SCRIPT_WEBAPP_URL) throw new Error("The Apps Script web app URL is not configured.");
+          await fetch(CONFIG.APPS_SCRIPT_WEBAPP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            body: JSON.stringify(payload)
+          });
+          feedback.className = "p-4 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 block";
+          feedback.textContent = `✓ Thank you, ${payload.buyerName}. Your inquiry was sent to the factory endpoint. It does not return a delivery receipt, so use WhatsApp for immediate confirmation.`;
+          form.reset();
+        } catch (err) {
+          feedback.className = "p-4 rounded-lg text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 block";
+          feedback.textContent = "Could not reach the automated sheet endpoint. Please use WhatsApp to route your quote directly to Dhruti N Vaidya (+91 9327567885).";
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = `<span>Submit Inquiry to Factory</span>`;
+        }
+      });
+
+      // Send Form Summary directly via WhatsApp
+      document.getElementById("send-form-whatsapp-btn").addEventListener("click", () => {
+        const fd = new FormData(form);
+        const summary = [
+          `*NEW BULK / OEM INQUIRY - GEETA APPLIANCES*`,
+          `*Name:* ${fd.get("buyerName") || "N/A"}`,
+          `*Company:* ${fd.get("companyName") || "N/A"}`,
+          `*Business Type:* ${fd.get("businessType") || "N/A"}`,
+          `*Products & Sizes:* ${fd.get("selectedProducts") || "N/A"}`,
+          `*Est. Quantity:* ${fd.get("quantity") || "N/A"}`,
+          `*Notes:* ${fd.get("notes") || "None"}`
+        ].join("\n");
+
+        window.open(`https://wa.me/${CONFIG.PRIMARY_WHATSAPP}?text=${encodeURIComponent(summary)}`, "_blank");
+      });
+    }
+  </script>
+</body>
+</html>
