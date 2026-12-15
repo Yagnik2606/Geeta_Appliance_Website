@@ -849,6 +849,9 @@
     let heroCarouselIndex = 0;
     let heroCarouselTimer = null;
     let heroTransitionTimer = null;
+    let hasLoadedLiveCatalog = false;
+    let isCatalogLoading = false;
+    let lastCatalogRefreshAttemptAt = 0;
     // Tracks currently selected size per product (key: srNo, value: "20 CM")
     const selectedSizesMap = {};
 
@@ -879,7 +882,16 @@
 
       // Load Live Google Sheet if configured, else use Fallback
       if (CONFIG.SHEET_CSV_URL && CONFIG.SHEET_CSV_URL.trim() !== "") {
-        await loadGoogleSheetCatalog(CONFIG.SHEET_CSV_URL.trim());
+        const sheetUrl = CONFIG.SHEET_CSV_URL.trim();
+        await loadGoogleSheetCatalog(sheetUrl, true);
+        window.setInterval(() => {
+          if (!document.hidden) loadGoogleSheetCatalog(sheetUrl);
+        }, 60000);
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden && Date.now() - lastCatalogRefreshAttemptAt > 30000) {
+            loadGoogleSheetCatalog(sheetUrl);
+          }
+        });
       } else {
         initDefaultSelections(productsData);
         renderCatalog();
@@ -893,12 +905,19 @@
      * Fetches and parses the Published Google Sheet CSV
      * Supports human-readable columns: SIZE_14CM, SIZE_16CM, ..., SIZE_28CM
      */
-    async function loadGoogleSheetCatalog(csvUrl) {
+    async function loadGoogleSheetCatalog(csvUrl, isInitialLoad = false) {
+      if (isCatalogLoading) return;
+      isCatalogLoading = true;
+      lastCatalogRefreshAttemptAt = Date.now();
       const syncBadge = document.getElementById("sheet-sync-badge");
-      syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span><span>Syncing Live Sheet...</span>`;
+      if (isInitialLoad && !hasLoadedLiveCatalog) {
+        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span><span>Syncing Live Sheet...</span>`;
+      }
 
       try {
-        const response = await fetch(csvUrl);
+        const requestUrl = new URL(csvUrl);
+        requestUrl.searchParams.set("_refresh", String(Date.now()));
+        const response = await fetch(requestUrl.toString(), { cache: "no-store" });
         if (!response.ok) throw new Error("Network response failed");
         const csvText = await response.text();
 
@@ -908,41 +927,58 @@
           transformHeader: (h) => h.trim().toUpperCase()
         });
 
-        if (parsed.data && parsed.data.length > 0) {
-          productsData = parsed.data.map((row, idx) => {
-            const sizesObj = {};
-            CONFIG.SIZE_COLUMNS.forEach(sizeLabel => {
-              // Matches column headers like SIZE_14CM or 14 CM
-              const colKey = "SIZE_" + sizeLabel.replace(/\s+/g, "");
-              const rawVal = (row[colKey] || row[sizeLabel] || "").trim().toUpperCase();
-              sizesObj[sizeLabel] = normalizeDieStatus(rawVal);
-            });
+        if (parsed.errors.length) throw new Error(`Google Sheet CSV has ${parsed.errors.length} parsing error(s).`);
+        const rows = parsed.data.filter(row => (row["PRODUCT_NAME"] || "").trim());
+        if (rows.length === 0) throw new Error("Google Sheet CSV contains no product rows.");
 
-            const name = normalizeProductName(row["PRODUCT_NAME"] || "COOKWARE ITEM");
-            const localProduct = FALLBACK_PRODUCTS.find(product => product.name === name);
-            const imageUrl = (row["IMAGE_URL"] || "").trim() || (localProduct ? localProduct.imageUrl : "");
-
-            return {
-              srNo: row["SR_NO"] || idx + 1,
-              name,
-              category: (row["CATEGORY"] || "STAINLESS STEEL / TRI-PLY").trim().toUpperCase(),
-              imageUrl,
-              materialSpec: (row["MATERIAL_SPEC"] || "SS 304 / Tri-Ply").trim(),
-              remarks: (row["REMARKS_NOTES"] || "").trim(),
-              sizes: sizesObj
-            };
+        const updatedProducts = rows.map((row, idx) => {
+          const sizesObj = {};
+          CONFIG.SIZE_COLUMNS.forEach(sizeLabel => {
+            const colKey = "SIZE_" + sizeLabel.replace(/\s+/g, "");
+            const rawVal = (row[colKey] || row[sizeLabel] || "").trim().toUpperCase();
+            sizesObj[sizeLabel] = normalizeDieStatus(rawVal);
           });
 
-          syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Live Google Sheet Synced</span>`;
-        }
-      } catch (err) {
-        console.warn("Google Sheet fetch fallback triggered:", err);
-        productsData = [...FALLBACK_PRODUCTS];
-        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Standard Factory Catalog Active</span>`;
-      }
+          const name = normalizeProductName(row["PRODUCT_NAME"] || "COOKWARE ITEM");
+          const localProduct = FALLBACK_PRODUCTS.find(product => product.name === name);
+          const imageUrl = (row["IMAGE_URL"] || "").trim() || (localProduct ? localProduct.imageUrl : "");
 
-      initDefaultSelections(productsData);
-      renderCatalog();
+          return {
+            srNo: row["SR_NO"] || idx + 1,
+            name,
+            category: (row["CATEGORY"] || "STAINLESS STEEL / TRI-PLY").trim().toUpperCase(),
+            imageUrl,
+            materialSpec: (row["MATERIAL_SPEC"] || "SS 304 / Tri-Ply").trim(),
+            remarks: (row["REMARKS_NOTES"] || "").trim(),
+            sizes: sizesObj
+          };
+        });
+
+        productsData = updatedProducts;
+        initDefaultSelections(productsData, true);
+        hasLoadedLiveCatalog = true;
+        const updatedAt = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span><span>Live Sheet • Updated ${updatedAt} • refreshes every minute</span>`;
+      } catch (err) {
+        console.error("Google Sheet catalog refresh failed:", err);
+        const message = hasLoadedLiveCatalog
+          ? "Live sync failed • showing last loaded catalog"
+          : "Live sheet unavailable • using local catalog";
+        syncBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500"></span><span>${message}</span>`;
+      } finally {
+        isCatalogLoading = false;
+        if (!hasLoadedLiveCatalog) initDefaultSelections(productsData);
+        renderCatalog();
+        if (heroProducts.length) {
+          heroProducts = productsData.filter(product =>
+            product.name !== "HANDI" && typeof product.imageUrl === "string" && product.imageUrl.trim()
+          );
+          if (heroProducts.length) {
+            heroCarouselIndex %= heroProducts.length;
+            renderHeroProduct(heroCarouselIndex, false);
+          }
+        }
+      }
     }
 
     function normalizeProductName(name) {
@@ -1040,8 +1076,9 @@
     }
 
     // Pick first READY size (or first WIP size) as default selected pill per card
-    function initDefaultSelections(items) {
+    function initDefaultSelections(items, preserveCurrent = false) {
       items.forEach(item => {
+        if (preserveCurrent && selectedSizesMap[item.srNo] && item.sizes[selectedSizesMap[item.srNo]]) return;
         const readySize = CONFIG.SIZE_COLUMNS.find(s => classifyStatus(item.sizes[s]) === "READY");
         const wipSize = CONFIG.SIZE_COLUMNS.find(s => classifyStatus(item.sizes[s]) === "WIP");
         selectedSizesMap[item.srNo] = readySize || wipSize || "20 CM";
@@ -1275,9 +1312,8 @@
             headers: { "Content-Type": "text/plain;charset=UTF-8" },
             body: JSON.stringify(payload)
           });
-          feedback.className = "p-4 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 block";
-          feedback.textContent = `✓ Thank you, ${payload.buyerName}. Your inquiry was sent to the factory endpoint. It does not return a delivery receipt, so use WhatsApp for immediate confirmation.`;
-          form.reset();
+          feedback.className = "p-4 rounded-lg text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 block";
+          feedback.textContent = "The browser sent the request, but cannot confirm it was added to the sheet. Check the sheet before assuming it was recorded; if it is missing, use WhatsApp. Your form details are still here.";
         } catch (err) {
           feedback.className = "p-4 rounded-lg text-sm font-medium bg-amber-50 text-amber-800 border border-amber-200 block";
           feedback.textContent = "Could not reach the automated sheet endpoint. Please use WhatsApp to route your quote directly to Dhruti N Vaidya (+91 9327567885).";
